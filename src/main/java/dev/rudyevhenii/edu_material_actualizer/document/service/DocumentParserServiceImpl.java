@@ -7,9 +7,10 @@ import dev.rudyevhenii.edu_material_actualizer.document.domain.AggregatedBlock;
 import dev.rudyevhenii.edu_material_actualizer.document.domain.Document;
 import dev.rudyevhenii.edu_material_actualizer.document.domain.ParagraphChunk;
 import dev.rudyevhenii.edu_material_actualizer.document.domain.TextChunk;
-import lombok.RequiredArgsConstructor;
+import jakarta.annotation.PostConstruct;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.openxml4j.exceptions.NotOfficeXmlFileException;
+import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
@@ -24,13 +25,25 @@ import java.util.Collections;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class DocumentParserServiceImpl implements DocumentParserService {
 
-    private final GeneratorUtils generator;
+    private static final int MAX_FILE_COUNT = 10_000;
+    private static final double MIN_INFLATE_RATIO = 0.001;
 
-    @Value("${app.document.parser.aggregated-text.characters-per-paragraph}")
-    private Integer charactersPerParagraph;
+    private final GeneratorUtils generator;
+    private final Integer charactersPerParagraph;
+
+    public DocumentParserServiceImpl(GeneratorUtils generator,
+                                     @Value("${app.document.parser.aggregated-text.characters-per-paragraph}") Integer charactersPerParagraph) {
+        this.generator = generator;
+        this.charactersPerParagraph = charactersPerParagraph;
+    }
+
+    @PostConstruct
+    public void initPoiSecuritySettings() {
+        ZipSecureFile.setMaxFileCount(MAX_FILE_COUNT);
+        ZipSecureFile.setMinInflateRatio(MIN_INFLATE_RATIO);
+    }
 
     @Override
     public Document parseDocument(InputStream inputStream) {
@@ -67,9 +80,10 @@ public class DocumentParserServiceImpl implements DocumentParserService {
             if (!currentParagraph.equals(paragraph)) {
                 textBuilder.append(System.lineSeparator());
                 if (textBuilder.length() >= charactersPerParagraph) {
+                    String aggregatedText = textBuilder.toString().replaceAll("\\s", " ");
                     AggregatedBlock aggregatedBlock = AggregatedBlock.builder()
                             .id(generator.uuid())
-                            .aggregatedText(textBuilder.toString())
+                            .aggregatedText(aggregatedText)
                             .paragraphChunks(extractParagraphChunks(paragraphs))
                             .build();
 
