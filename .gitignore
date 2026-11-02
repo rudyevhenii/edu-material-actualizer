@@ -40,5 +40,4 @@ out/
 *-local.yaml
 *-local.yml
 *-local.properties
-src/test/resources/dev/rudyevhenii/edu_material_actualizer/systemone/datasets/ua/result/*.csv
-src/test/resources/dev/rudyevhenii/edu_material_actualizer/systemone/datasets/en/result/*.csv
+src/test/resources/dev/rudyevhenii/edu_material_actualizer/systemone/datasets/*/result/**/*.csv

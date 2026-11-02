@@ -34,28 +34,28 @@ public class DatasetGeneratorTest {
 
     @Test
     void generateDatasets() {
-        generateDatasets(RESOURCES_UA_PATH, DATASET_UA_PATH);
-        generateDatasets(RESOURCES_EN_PATH, DATASET_EN_PATH);
+        generateDatasets(RESOURCES_UA_PATH, DATASET_UA_PATH, "UA");
+        generateDatasets(RESOURCES_EN_PATH, DATASET_EN_PATH, "EN");
     }
 
     @SneakyThrows
-    private void generateDatasets(Path resourcePath, Path datasetPath) {
+    private void generateDatasets(Path resourcePath, Path datasetPath, String language) {
         try (Stream<Path> pathStream = Files.list(resourcePath)) {
             pathStream
                     .filter(path -> !Files.exists(datasetPath.resolve(convertToCsvFileNameFormat(path))))
-                    .forEach(path -> writeDatasetMaterial(path, datasetPath));
+                    .forEach(path -> writeDatasetMaterial(path, datasetPath, language));
         }
     }
 
     @SneakyThrows
-    private void writeDatasetMaterial(Path path, Path datasetPath) {
+    private void writeDatasetMaterial(Path path, Path datasetPath, String language) {
         try (InputStream inputStream = Files.newInputStream(path)) {
             Document document = documentParserService.parseDocument(inputStream);
-            writeDatasetToCsvFile(document, path, datasetPath);
+            writeDatasetToCsvFile(document, path, datasetPath, language);
         }
     }
 
-    private void writeDatasetToCsvFile(Document document, Path path, Path datasetPath) throws IOException {
+    private void writeDatasetToCsvFile(Document document, Path path, Path datasetPath, String language) throws IOException {
         String csvName = convertToCsvFileNameFormat(path);
         Path filePath = datasetPath.resolve(csvName);
         CSVFormat csvFormat = CSVFormat.DEFAULT.builder()
@@ -65,7 +65,7 @@ public class DatasetGeneratorTest {
         try (FileWriter out = new FileWriter(filePath.toFile());
              CSVPrinter printer = new CSVPrinter(out, csvFormat)) {
             for (AggregatedBlock aggregatedBlock : document.getAggregatedBlocks()) {
-                printer.printRecord(aggregatedBlock.getId(), aggregatedBlock.getAggregatedText(), false, "UA");
+                printer.printRecord(aggregatedBlock.getId(), aggregatedBlock.getAggregatedText(), false, language);
             }
         }
     }

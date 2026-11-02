@@ -37,8 +37,6 @@ public abstract class AbstractSystemOneClient implements SystemOneClient {
 
     protected abstract String getEndpoint();
 
-    protected abstract String getModel();
-
     @Override
     public void doActualizationCheck(Document document) {
         List<CompletableFuture<Void>> futures = document.getAggregatedBlocks().stream()

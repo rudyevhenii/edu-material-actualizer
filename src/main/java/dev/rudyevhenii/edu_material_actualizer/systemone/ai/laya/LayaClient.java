@@ -27,7 +27,7 @@ public class LayaClient extends AbstractSystemOneClient {
     }
 
     @Override
-    protected String getModel() {
+    public String getModel() {
         return layaProperties.model().getModel();
     }
 }

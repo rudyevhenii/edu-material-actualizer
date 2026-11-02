@@ -1,0 +1,5 @@
+app:
+  system-one:
+    type: ollama
+    response:
+      threshold: 0.2

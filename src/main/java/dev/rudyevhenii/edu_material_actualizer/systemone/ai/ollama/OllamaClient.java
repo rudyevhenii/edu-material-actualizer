@@ -27,7 +27,7 @@ public class OllamaClient extends AbstractSystemOneClient {
     }
 
     @Override
-    protected String getModel() {
+    public String getModel() {
         return ollamaProperties.model().getModel();
     }
 }

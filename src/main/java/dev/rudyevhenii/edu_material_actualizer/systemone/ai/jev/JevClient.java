@@ -27,7 +27,7 @@ public class JevClient extends AbstractSystemOneClient {
     }
 
     @Override
-    protected String getModel() {
+    public String getModel() {
         return jevProperties.model().getModel();
     }
 }
