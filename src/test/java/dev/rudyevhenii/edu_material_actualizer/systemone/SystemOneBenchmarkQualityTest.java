@@ -9,7 +9,6 @@ import org.apache.commons.csv.CSVPrinter;
 import org.apache.commons.csv.CSVRecord;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -35,9 +34,6 @@ public class SystemOneBenchmarkQualityTest {
     @Autowired
     private SystemOneClient systemOneClient;
 
-    @Value("${app.system-one.type}")
-    private SystemOneType systemOneType;
-
     @Test
     void generateSystemOneDecisionLabels() {
         generateDecisionLabelsForDataSets(SOURCE_UA_PATH, TARGET_UA_PATH, "UA");
@@ -46,6 +42,10 @@ public class SystemOneBenchmarkQualityTest {
 
     @SneakyThrows
     void generateDecisionLabelsForDataSets(Path sourcePath, Path targetPath, String language) {
+        Path directoryPath = targetPath.resolve(resolveModelName());
+        if (!Files.exists(directoryPath)) {
+            Files.createDirectory(directoryPath);
+        }
         try (Stream<Path> pathStream = Files.list(sourcePath)) {
             pathStream
                     .filter(filePath -> !Files.exists(convertToTargetPath(filePath, targetPath)))
@@ -63,30 +63,35 @@ public class SystemOneBenchmarkQualityTest {
         try (Reader reader = new BufferedReader(new FileReader(sourcePath.toFile(), StandardCharsets.UTF_8));
              CSVParser csvParser = new CSVParser(reader, csvFormat)) {
             List<AggregatedBlock> aggregatedBlocks = new ArrayList<>();
+            List<String> expectedLabels = new ArrayList<>();
             for (CSVRecord csvRecord : csvParser) {
                 String id = csvRecord.get("id");
                 String text = csvRecord.get("text");
+                String expectedLabel = csvRecord.get("expected_label");
+                expectedLabels.add(expectedLabel);
 
                 AggregatedBlock aggregatedBlock = buildAggregatorBlock(id, text);
                 aggregatedBlocks.add(aggregatedBlock);
             }
             Document document = buildDocument(aggregatedBlocks);
             systemOneClient.doActualizationCheck(document);
-            writeDatasetToCsvFile(document, sourcePath, targetPath, language);
+            writeDatasetToCsvFile(document, expectedLabels, sourcePath, targetPath, language);
         }
     }
 
-    private void writeDatasetToCsvFile(Document document, Path sourcePath, Path targetPath, String language) throws IOException {
+    private void writeDatasetToCsvFile(Document document, List<String> expectedLabels,
+                                       Path sourcePath, Path targetPath, String language) throws IOException {
         Path filePath = convertToTargetPath(sourcePath, targetPath);
         CSVFormat csvFormat = CSVFormat.DEFAULT.builder()
-                .setHeader("id", "text", "predicted_label", "model", "language")
+                .setHeader("id", "text", "expected_label", "predicted_label", "model", "language")
                 .get();
 
         try (FileWriter out = new FileWriter(filePath.toFile());
              CSVPrinter printer = new CSVPrinter(out, csvFormat)) {
-            for (AggregatedBlock block : document.getAggregatedBlocks()) {
-                printer.printRecord(block.getId(), block.getAggregatedText(),
-                        block.isRequiredActualization(), resolveModelName(), language);
+            List<AggregatedBlock> blocks = document.getAggregatedBlocks();
+            for (int i = 0; i < blocks.size(); i++) {
+                printer.printRecord(blocks.get(i).getId(), blocks.get(i).getAggregatedText(), expectedLabels.get(i),
+                        blocks.get(i).isRequiredActualization(), resolveModelName(), language);
             }
         }
     }
@@ -96,7 +101,7 @@ public class SystemOneBenchmarkQualityTest {
     }
 
     private String resolveModelName() {
-        return systemOneClient.getModel().split("[:-]")[0];
+        return systemOneClient.getModel().split(":")[0];
     }
 
     static class TestResource {

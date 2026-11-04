@@ -41,18 +41,12 @@ app:
           cron: "0 0 * * * *"
       cleanup: 1d
   system-one:
-    laya:
-      base-url: "http://${LAYA_HOST:localhost}:${LAYA_PORT:9100}"
-      model: laya_multilingual
     ollama:
       base-url: "http://localhost:11434"
-      model: tev_1_0_8b
-    jev:
-      model: jev_latest
-      api-key: ${JEV_API_KEY}
+      model: tev1
     response:
       threshold: 0.7
-    type: laya
+    type: ollama
   executor:
     pool-size:
       system-one: 10

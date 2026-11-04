@@ -20,26 +20,6 @@ services:
     volumes:
       - minio_data:/data
 
-  laya:
-    build: ./docker/laya
-    container_name: ema-systemone-laya
-    ports:
-      - "9100:8000"
-    environment:
-      - LAYA_DEVICE=cuda
-      - LAYA_PRELOAD=1
-      - LAYA_BIND_ADDRESS=0.0.0.0
-      - LAYA_MODELS=multilingual
-    volumes:
-      - laya_model_cache:/root/.cache/huggingface
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [ gpu ]
-
   wigolo:
     image: ghcr.io/knockoutez/wigolo:latest
     container_name: ema-wigolo
@@ -54,5 +34,4 @@ services:
 volumes:
   redis_data:
   minio_data:
-  laya_model_cache:
   wigolo_data:
