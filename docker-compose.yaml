@@ -31,7 +31,33 @@ services:
       - WIGOLO_SERVE_ALLOW_UNAUTHENTICATED=1
     command: serve --host 0.0.0.0
 
+  prometheus:
+    image: prom/prometheus:v3.8.0
+    container_name: ema-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:12.3.0
+    container_name: ema-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
 volumes:
   redis_data:
   minio_data:
   wigolo_data:
+  prometheus_data:
+  grafana_data:

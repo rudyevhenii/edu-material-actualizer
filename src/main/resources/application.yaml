@@ -27,6 +27,12 @@ spring:
       connect-timeout: 30s
       read-timeout: 120s
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+
 app:
   minio:
     endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
