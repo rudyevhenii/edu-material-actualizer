@@ -24,15 +24,15 @@ public abstract class AbstractSystemOneClient implements SystemOneClient {
     private final ExecutorService systemOneExecutor;
     private final RestClient restClient;
     private final SystemOneThresholdValidator thresholdValidator;
-
-    @Value("classpath:string-templates/system-one/instructions.st")
-    private Resource instructionsResource;
+    private final Resource instructionsResource;
 
     public AbstractSystemOneClient(ExecutorService systemOneExecutor, RestClient restClient,
-                                   SystemOneThresholdValidator thresholdValidator) {
+                                   SystemOneThresholdValidator thresholdValidator,
+                                   @Value("classpath:prompts/system-one/instructions.st") Resource instructionsResource) {
         this.systemOneExecutor = systemOneExecutor;
         this.restClient = restClient;
         this.thresholdValidator = thresholdValidator;
+        this.instructionsResource = instructionsResource;
     }
 
     protected abstract String getEndpoint();

@@ -4,15 +4,13 @@ import dev.rudyevhenii.edu_material_actualizer.document.domain.AggregatedBlock;
 import dev.rudyevhenii.edu_material_actualizer.document.domain.Document;
 import dev.rudyevhenii.edu_material_actualizer.document.domain.ParagraphChunk;
 import dev.rudyevhenii.edu_material_actualizer.document.domain.TextChunk;
-import dev.rudyevhenii.edu_material_actualizer.llm.openai.integration.dto.ParagraphRequest;
 import dev.rudyevhenii.edu_material_actualizer.llm.openai.integration.dto.ParagraphResponse;
 import dev.rudyevhenii.edu_material_actualizer.llm.openai.integration.dto.TextResponse;
-import dev.rudyevhenii.edu_material_actualizer.llm.openai.mapper.OpenAiActualizerMapper;
+import dev.rudyevhenii.edu_material_actualizer.llm.openai.mapper.OpenAiMessageConverter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
-import tools.jackson.databind.ObjectMapper;
 
 import java.util.Collection;
 import java.util.List;
@@ -33,8 +31,7 @@ public class OpenAiActualizerServiceImpl implements OpenAiActualizerService {
 
     private final ChatClient chatClient;
     private final ExecutorService llmExecutor;
-    private final OpenAiActualizerMapper mapper;
-    private final ObjectMapper objectMapper;
+    private final OpenAiMessageConverter messageConverter;
 
     @Override
     public void actualizeMaterials(Document document) {
@@ -49,7 +46,7 @@ public class OpenAiActualizerServiceImpl implements OpenAiActualizerService {
     }
 
     private CompletableFuture<List<ParagraphResponse>> fetchActualizedDocument(AggregatedBlock aggregatedBlock) {
-        String paragraph = convertToString(aggregatedBlock);
+        String paragraph = messageConverter.convertToString(aggregatedBlock);
 
         return CompletableFuture.supplyAsync(() -> chatClient.prompt()
                 .system(spec -> spec
@@ -73,12 +70,5 @@ public class OpenAiActualizerServiceImpl implements OpenAiActualizerService {
                 }
             }
         }
-    }
-
-    private String convertToString(AggregatedBlock aggregatedBlock) {
-        List<ParagraphRequest> list = aggregatedBlock.getParagraphChunks().stream()
-                .map(mapper::map)
-                .toList();
-        return objectMapper.writeValueAsString(list);
     }
 }

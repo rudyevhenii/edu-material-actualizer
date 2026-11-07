@@ -15,7 +15,7 @@ import java.util.List;
 @Configuration
 public class OpenAiChatClientConfig {
 
-    @Value("classpath:/string-templates/llm/actualizationSystemPrompt.st")
+    @Value("classpath:/prompts/llm/actualizationSystemPrompt.st")
     private Resource systemPromptResource;
 
     @Bean

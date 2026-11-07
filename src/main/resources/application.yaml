@@ -17,7 +17,6 @@ spring:
               url: http://localhost:3333
               endpoint: /mcp
         request-timeout: 120s
-
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -26,12 +25,18 @@ spring:
     clients:
       connect-timeout: 30s
       read-timeout: 120s
+  servlet:
+    multipart:
+      max-file-size: 20MB
 
 management:
   endpoints:
     web:
       exposure:
         include: health, info, prometheus
+  metrics:
+    tags:
+      application: edu-material-actualizer
 
 app:
   minio:

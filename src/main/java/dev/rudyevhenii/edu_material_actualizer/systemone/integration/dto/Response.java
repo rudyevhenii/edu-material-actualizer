@@ -13,7 +13,7 @@ public record Response(
 ) {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Usage(
+    public record Usage(
             @JsonProperty("input_tokens") Long inputTokens,
             @JsonProperty("output_tokens") Long outputTokens) {
     }
