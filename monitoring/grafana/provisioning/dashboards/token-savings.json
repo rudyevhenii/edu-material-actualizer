@@ -40,7 +40,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "green",
                 "value": 80
               }
             ]
@@ -49,15 +49,15 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
+        "h": 5,
+        "w": 8,
         "x": 0,
         "y": 0
       },
       "id": 1,
       "options": {
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "justifyMode": "auto",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
@@ -108,8 +108,8 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
+            "fillOpacity": 20,
+            "gradientMode": "opacity",
             "hideFrom": {
               "legend": false,
               "tooltip": false,
@@ -117,12 +117,15 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 1,
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
             },
-            "showPoints": "auto",
+            "showPoints": "always",
             "showValues": false,
             "spanNulls": false,
             "stacking": {
@@ -151,9 +154,9 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
+        "h": 11,
+        "w": 16,
+        "x": 8,
         "y": 0
       },
       "id": 2,
@@ -174,7 +177,7 @@
       "targets": [
         {
           "editorMode": "builder",
-          "expr": "{\"rate(system_one_tokens_saved_total[1m])\"}",
+          "expr": "rate(system_one_tokens_saved_total[1m])",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -198,5 +201,5 @@
   "timezone": "browser",
   "title": "Token savings",
   "uid": "adwrrx8",
-  "version": 1
+  "version": 2
 }

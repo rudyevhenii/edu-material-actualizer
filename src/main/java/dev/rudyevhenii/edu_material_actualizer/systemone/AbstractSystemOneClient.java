@@ -8,7 +8,8 @@ import dev.rudyevhenii.edu_material_actualizer.systemone.integration.dto.Questio
 import dev.rudyevhenii.edu_material_actualizer.systemone.integration.dto.Request;
 import dev.rudyevhenii.edu_material_actualizer.systemone.integration.dto.Response;
 import dev.rudyevhenii.edu_material_actualizer.systemone.validator.SystemOneThresholdValidator;
-import org.springframework.beans.factory.annotation.Value;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import org.springframework.core.io.Resource;
 import org.springframework.web.client.RestClient;
 
@@ -24,15 +25,22 @@ public abstract class AbstractSystemOneClient implements SystemOneClient {
     private final ExecutorService systemOneExecutor;
     private final RestClient restClient;
     private final SystemOneThresholdValidator thresholdValidator;
-    private final Resource instructionsResource;
+    private final String instructionsText;
+    private final MeterRegistry meterRegistry;
 
     public AbstractSystemOneClient(ExecutorService systemOneExecutor, RestClient restClient,
                                    SystemOneThresholdValidator thresholdValidator,
-                                   @Value("classpath:prompts/system-one/instructions.st") Resource instructionsResource) {
+                                   Resource instructionsResource,
+                                   MeterRegistry meterRegistry) {
         this.systemOneExecutor = systemOneExecutor;
         this.restClient = restClient;
         this.thresholdValidator = thresholdValidator;
-        this.instructionsResource = instructionsResource;
+        try {
+            this.instructionsText = instructionsResource.getContentAsString(StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new InstructionsReadException("Could not read instructions from file");
+        }
+        this.meterRegistry = meterRegistry;
     }
 
     protected abstract String getEndpoint();
@@ -51,22 +59,29 @@ public abstract class AbstractSystemOneClient implements SystemOneClient {
         allOf.join();
     }
 
-    protected CompletableFuture<Response> makeAsyncCall(AggregatedBlock aggregatedBlock) {
+    private CompletableFuture<Response> makeAsyncCall(AggregatedBlock aggregatedBlock) {
+        return CompletableFuture.supplyAsync(() -> retrieveResponseWithTimer(aggregatedBlock), systemOneExecutor);
+    }
+
+    private Response retrieveResponseWithTimer(AggregatedBlock aggregatedBlock) {
+        Timer.Sample sample = Timer.start(meterRegistry);
+        Response response;
         try {
-            String instructions = instructionsResource.getContentAsString(StandardCharsets.UTF_8);
-            return CompletableFuture.supplyAsync(() -> restClient.post()
+            response = restClient.post()
                     .uri(getEndpoint())
                     .body(Request.builder()
                             .state(aggregatedBlock.getAggregatedText())
                             .questions(Map.of(QuestionKey.REQUIRES_ACTUALIZATION.getValue(), Question.Noul.builder()
-                                    .instructions(instructions)
+                                    .instructions(instructionsText)
                                     .build()))
                             .model(getModel())
                             .build())
                     .retrieve()
-                    .body(Response.class), systemOneExecutor);
-        } catch (IOException e) {
-            throw new InstructionsReadException("Could not read instructions from file");
+                    .body(Response.class);
+        } finally {
+            sample.stop(meterRegistry.timer("system_one.block.duration"));
         }
+
+        return response;
     }
 }

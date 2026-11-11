@@ -3,7 +3,10 @@ package dev.rudyevhenii.edu_material_actualizer.systemone.ai.ollama;
 import dev.rudyevhenii.edu_material_actualizer.systemone.AbstractSystemOneClient;
 import dev.rudyevhenii.edu_material_actualizer.systemone.ai.ollama.properties.OllamaProperties;
 import dev.rudyevhenii.edu_material_actualizer.systemone.validator.SystemOneThresholdValidator;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -16,8 +19,11 @@ public class OllamaClient extends AbstractSystemOneClient {
     private final OllamaProperties ollamaProperties;
 
     public OllamaClient(ExecutorService systemOneExecutor, RestClient ollamaRestClient,
-                        SystemOneThresholdValidator thresholdValidator, OllamaProperties ollamaProperties) {
-        super(systemOneExecutor, ollamaRestClient, thresholdValidator);
+                        SystemOneThresholdValidator thresholdValidator,
+                        @Value("classpath:prompts/system-one/instructions.st") Resource instructionsResource,
+                        MeterRegistry meterRegistry,
+                        OllamaProperties ollamaProperties) {
+        super(systemOneExecutor, ollamaRestClient, thresholdValidator, instructionsResource, meterRegistry);
         this.ollamaProperties = ollamaProperties;
     }
 

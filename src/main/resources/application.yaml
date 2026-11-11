@@ -37,6 +37,9 @@ management:
   metrics:
     tags:
       application: edu-material-actualizer
+    distribution:
+      percentiles-histogram:
+        system_one.block.duration: true
 
 app:
   minio:
