@@ -51,7 +51,7 @@ public class DocumentProcessingListener {
             documentModifierService.updateTextBlocks(document);
 
             uploadProcessedDocument(event, document);
-        } catch (IOException e) {
+        } catch (Exception e) {
             log.error("Failed to process document with id [{}]. Error: {}", event.getId(), e.getMessage(), e);
             publisher.publishEvent(DocumentStatusChangedEvent.create(event.getId(), DocumentStatus.FAILED));
         }

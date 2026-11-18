@@ -7,11 +7,9 @@ import dev.rudyevhenii.edu_material_actualizer.systemone.constants.QuestionKey;
 import dev.rudyevhenii.edu_material_actualizer.systemone.integration.dto.Question;
 import dev.rudyevhenii.edu_material_actualizer.systemone.integration.dto.Request;
 import dev.rudyevhenii.edu_material_actualizer.systemone.integration.dto.Response;
+import dev.rudyevhenii.edu_material_actualizer.systemone.service.SystemOneExecutionService;
 import dev.rudyevhenii.edu_material_actualizer.systemone.validator.SystemOneThresholdValidator;
-import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Timer;
 import org.springframework.core.io.Resource;
-import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -23,24 +21,22 @@ import java.util.concurrent.ExecutorService;
 public abstract class AbstractSystemOneClient implements SystemOneClient {
 
     private final ExecutorService systemOneExecutor;
-    private final RestClient restClient;
     private final SystemOneThresholdValidator thresholdValidator;
     private final String instructionsText;
-    private final MeterRegistry meterRegistry;
+    private final SystemOneExecutionService executionService;
 
-    public AbstractSystemOneClient(ExecutorService systemOneExecutor, RestClient restClient,
+    public AbstractSystemOneClient(ExecutorService systemOneExecutor,
                                    SystemOneThresholdValidator thresholdValidator,
                                    Resource instructionsResource,
-                                   MeterRegistry meterRegistry) {
+                                   SystemOneExecutionService executionService) {
         this.systemOneExecutor = systemOneExecutor;
-        this.restClient = restClient;
         this.thresholdValidator = thresholdValidator;
         try {
             this.instructionsText = instructionsResource.getContentAsString(StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new InstructionsReadException("Could not read instructions from file");
         }
-        this.meterRegistry = meterRegistry;
+        this.executionService = executionService;
     }
 
     protected abstract String getEndpoint();
@@ -60,28 +56,17 @@ public abstract class AbstractSystemOneClient implements SystemOneClient {
     }
 
     private CompletableFuture<Response> makeAsyncCall(AggregatedBlock aggregatedBlock) {
-        return CompletableFuture.supplyAsync(() -> retrieveResponseWithTimer(aggregatedBlock), systemOneExecutor);
-    }
+        Request request = Request.builder()
+                .state(aggregatedBlock.getAggregatedText())
+                .questions(Map.of(QuestionKey.REQUIRES_ACTUALIZATION.getValue(), Question.Noul.builder()
+                        .instructions(instructionsText)
+                        .build()))
+                .model(getModel())
+                .build();
 
-    private Response retrieveResponseWithTimer(AggregatedBlock aggregatedBlock) {
-        Timer.Sample sample = Timer.start(meterRegistry);
-        Response response;
-        try {
-            response = restClient.post()
-                    .uri(getEndpoint())
-                    .body(Request.builder()
-                            .state(aggregatedBlock.getAggregatedText())
-                            .questions(Map.of(QuestionKey.REQUIRES_ACTUALIZATION.getValue(), Question.Noul.builder()
-                                    .instructions(instructionsText)
-                                    .build()))
-                            .model(getModel())
-                            .build())
-                    .retrieve()
-                    .body(Response.class);
-        } finally {
-            sample.stop(meterRegistry.timer("system_one.block.duration"));
-        }
-
-        return response;
+        return CompletableFuture.supplyAsync(
+                () -> executionService.executeCall(getEndpoint(), request),
+                systemOneExecutor
+        );
     }
 }

@@ -16,7 +16,7 @@ spring:
             wigolo:
               url: http://localhost:3333
               endpoint: /mcp
-        request-timeout: 120s
+        request-timeout: 180s
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -37,9 +37,6 @@ management:
   metrics:
     tags:
       application: edu-material-actualizer
-    distribution:
-      percentiles-histogram:
-        system_one.block.duration: true
 
 app:
   minio:
@@ -64,7 +61,7 @@ app:
   executor:
     pool-size:
       system-one: 10
-      llm: 10
+      llm: 4
   document:
     parser:
       aggregated-text:

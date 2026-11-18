@@ -49,7 +49,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 6,
         "x": 0,
         "y": 0
@@ -75,7 +75,7 @@
       "pluginVersion": "12.3.0",
       "targets": [
         {
-          "editorMode": "code",
+          "editorMode": "builder",
           "expr": "system_one_block_duration_seconds_count",
           "legendFormat": "__auto",
           "range": true,
@@ -150,10 +150,10 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
-        "w": 12,
-        "x": 0,
-        "y": 4
+        "h": 13,
+        "w": 16,
+        "x": 6,
+        "y": 0
       },
       "id": 1,
       "options": {
@@ -176,7 +176,7 @@
             "type": "prometheus",
             "uid": "prometheus-default"
           },
-          "editorMode": "code",
+          "editorMode": "builder",
           "expr": "histogram_quantile(0.50, sum(rate(system_one_block_duration_seconds_bucket[1m])) by (le))",
           "legendFormat": "p50",
           "range": true,
@@ -227,5 +227,5 @@
   "timezone": "browser",
   "title": "System-one metrics",
   "uid": "adcgrfw",
-  "version": 7
+  "version": 9
 }

@@ -8,7 +8,8 @@ import dev.rudyevhenii.edu_material_actualizer.llm.openai.integration.dto.Paragr
 import dev.rudyevhenii.edu_material_actualizer.llm.openai.integration.dto.TextResponse;
 import dev.rudyevhenii.edu_material_actualizer.llm.openai.mapper.OpenAiMessageConverter;
 import lombok.RequiredArgsConstructor;
-import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
@@ -29,9 +30,9 @@ public class OpenAiActualizerServiceImpl implements OpenAiActualizerService {
             new ParameterizedTypeReference<>() {
     };
 
-    private final ChatClient chatClient;
     private final ExecutorService llmExecutor;
     private final OpenAiMessageConverter messageConverter;
+    private final OpenAiExecutionService executionService;
 
     @Override
     public void actualizeMaterials(Document document) {
@@ -47,13 +48,15 @@ public class OpenAiActualizerServiceImpl implements OpenAiActualizerService {
 
     private CompletableFuture<List<ParagraphResponse>> fetchActualizedDocument(AggregatedBlock aggregatedBlock) {
         String paragraph = messageConverter.convertToString(aggregatedBlock);
+        BeanOutputConverter<List<ParagraphResponse>> converter = new BeanOutputConverter<>(PARAGRAPH_TYPE_REF);
 
-        return CompletableFuture.supplyAsync(() -> chatClient.prompt()
-                .system(spec -> spec
-                        .param("aggregatedText", aggregatedBlock.getAggregatedText()))
-                .user(paragraph)
-                .call()
-                .entity(PARAGRAPH_TYPE_REF), llmExecutor);
+        return CompletableFuture.supplyAsync(
+                () -> {
+                    ChatResponse response = executionService.executeCall(converter, paragraph, aggregatedBlock);
+                    return converter.convert(response.getResult().getOutput().getText());
+                },
+                llmExecutor
+        );
     }
 
     private void applyUpdatesToBlock(AggregatedBlock aggregatedBlock, List<ParagraphResponse> paragraphResponses) {
