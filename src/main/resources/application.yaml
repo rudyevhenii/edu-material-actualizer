@@ -61,7 +61,7 @@ app:
   executor:
     pool-size:
       system-one: 10
-      llm: 4
+      llm: 10
   document:
     parser:
       aggregated-text:

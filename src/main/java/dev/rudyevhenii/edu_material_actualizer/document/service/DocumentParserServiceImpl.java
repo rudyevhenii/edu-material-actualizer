@@ -63,12 +63,17 @@ public class DocumentParserServiceImpl implements DocumentParserService {
 
     private List<AggregatedBlock> extractParagraphAggregatedText(XWPFDocument document) {
         List<AggregatedBlock> aggregatedBlocks = new ArrayList<>();
+        List<XWPFParagraph> allParagraphs = document.getParagraphs();
+
+        if (allParagraphs.isEmpty()) {
+            return aggregatedBlocks;
+        }
 
         StringBuilder textBuilder = new StringBuilder();
-        XWPFParagraph currentParagraph = document.getLastParagraph();
         List<XWPFParagraph> paragraphs = new ArrayList<>();
 
-        for (XWPFParagraph paragraph : document.getParagraphs()) {
+        for (int i = 0; i < allParagraphs.size(); i++) {
+            XWPFParagraph paragraph = allParagraphs.get(i);
             for (XWPFRun run : paragraph.getRuns()) {
                 String text = run.getText(0);
                 if (text != null) {
@@ -77,26 +82,27 @@ public class DocumentParserServiceImpl implements DocumentParserService {
             }
             paragraphs.add(paragraph);
 
-            if (!currentParagraph.equals(paragraph)) {
+            boolean isLastParagraph = (i == allParagraphs.size() - 1);
+            if (!isLastParagraph) {
                 textBuilder.append(System.lineSeparator());
-                if (textBuilder.length() >= charactersPerParagraph) {
-                    String aggregatedText = textBuilder.toString().replaceAll("\\s", " ");
-                    AggregatedBlock aggregatedBlock = AggregatedBlock.builder()
-                            .id(generator.uuid())
-                            .aggregatedText(aggregatedText)
-                            .paragraphChunks(extractParagraphChunks(paragraphs))
-                            .build();
-
-                    textBuilder.setLength(0);
-                    aggregatedBlocks.add(aggregatedBlock);
-                    paragraphs.clear();
-                }
             }
-            if (!currentParagraph.equals(paragraph)) {
-                currentParagraph = paragraph;
+
+            if (textBuilder.length() >= charactersPerParagraph || (isLastParagraph && !textBuilder.isEmpty())) {
+                aggregatedBlocks.add(buildAggregatedBlock(textBuilder, paragraphs));
+                textBuilder.setLength(0);
+                paragraphs.clear();
             }
         }
         return aggregatedBlocks;
+    }
+
+    private AggregatedBlock buildAggregatedBlock(StringBuilder textBuilder, List<XWPFParagraph> paragraphs) {
+        String aggregatedText = textBuilder.toString().replaceAll("\\s", " ");
+        return AggregatedBlock.builder()
+                .id(generator.uuid())
+                .aggregatedText(aggregatedText)
+                .paragraphChunks(extractParagraphChunks(paragraphs))
+                .build();
     }
 
     private List<ParagraphChunk> extractParagraphChunks(List<XWPFParagraph> paragraphs) {
