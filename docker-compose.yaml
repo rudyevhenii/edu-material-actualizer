@@ -29,7 +29,9 @@ services:
       - wigolo_data:/data
     environment:
       - WIGOLO_SERVE_ALLOW_UNAUTHENTICATED=1
+      - MAX_BROWSERS=1
     command: serve --host 0.0.0.0
+    restart: unless-stopped
 
   prometheus:
     image: prom/prometheus:v3.8.0
