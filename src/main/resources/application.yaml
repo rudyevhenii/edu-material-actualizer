@@ -27,7 +27,7 @@ spring:
       read-timeout: 120s
   servlet:
     multipart:
-      max-file-size: 20MB
+      max-file-size: 50MB
 
 management:
   endpoints:

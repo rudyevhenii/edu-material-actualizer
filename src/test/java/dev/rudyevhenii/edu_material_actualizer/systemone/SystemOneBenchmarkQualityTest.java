@@ -105,10 +105,10 @@ public class SystemOneBenchmarkQualityTest {
     }
 
     static class TestResource {
-        public static final Path SOURCE_UA_PATH = Path.of("src/test/resources/dev/rudyevhenii/edu_material_actualizer/systemone/datasets/ua/expected");
+        public static final Path SOURCE_UA_PATH = Path.of("src/test/resources/dev/rudyevhenii/edu_material_actualizer/systemone/datasets/ua/labeled");
         public static final Path TARGET_UA_PATH = Path.of("src/test/resources/dev/rudyevhenii/edu_material_actualizer/systemone/datasets/ua/result");
 
-        public static final Path SOURCE_EN_PATH = Path.of("src/test/resources/dev/rudyevhenii/edu_material_actualizer/systemone/datasets/en/expected");
+        public static final Path SOURCE_EN_PATH = Path.of("src/test/resources/dev/rudyevhenii/edu_material_actualizer/systemone/datasets/en/labeled");
         public static final Path TARGET_EN_PATH = Path.of("src/test/resources/dev/rudyevhenii/edu_material_actualizer/systemone/datasets/en/result");
 
         public static Document buildDocument(List<AggregatedBlock> aggregatedBlocks) {
