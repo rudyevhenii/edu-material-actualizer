@@ -122,6 +122,7 @@ public class SystemOneBenchmarkQualityTest {
             return AggregatedBlock.builder()
                     .id(UUID.fromString(id))
                     .aggregatedText(text)
+                    .paragraphChunks(List.of())
                     .build();
         }
     }

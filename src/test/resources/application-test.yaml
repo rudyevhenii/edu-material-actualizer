@@ -2,6 +2,6 @@ app:
   system-one:
     type: ollama
     response:
-      threshold: 0.3
+      threshold: 0.12
     ollama:
-      model: kev
+      model: d1

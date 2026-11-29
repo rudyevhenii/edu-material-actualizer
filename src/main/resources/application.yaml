@@ -24,7 +24,7 @@ spring:
   http:
     clients:
       connect-timeout: 30s
-      read-timeout: 120s
+      read-timeout: 300s
   servlet:
     multipart:
       max-file-size: 50MB
