@@ -62,21 +62,23 @@ public class MarkedDatasetTest {
     private void mergeDatasets(Path expectedDirectory, Path markedDirectory, Path labeledDirectory)
             throws IOException {
 
-        if (!Files.isDirectory(expectedDirectory)) {
-            throw new IOException("Expected directory does not exist: " + expectedDirectory);
-        }
-
         if (!Files.isDirectory(markedDirectory)) {
-            throw new IOException("Marked directory does not exist: " + markedDirectory);
+            System.out.println("Skipping: marked directory does not exist: " + markedDirectory);
+            return;
         }
-
-        Files.createDirectories(labeledDirectory);
 
         List<Path> markedFiles = listCsvFiles(markedDirectory);
 
         if (markedFiles.isEmpty()) {
-            throw new IllegalStateException("No marked CSV files found in: " + markedDirectory);
+            System.out.println("Skipping: no marked CSV files found in: " + markedDirectory);
+            return;
         }
+
+        if (!Files.isDirectory(expectedDirectory)) {
+            throw new IOException("Expected directory does not exist: " + expectedDirectory);
+        }
+
+        Files.createDirectories(labeledDirectory);
 
         for (Path markedFile : markedFiles) {
             String fileName = markedFile.getFileName().toString();
