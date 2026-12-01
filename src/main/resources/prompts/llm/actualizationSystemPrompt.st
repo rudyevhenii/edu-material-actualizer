@@ -25,3 +25,9 @@ Your task is to update time-sensitive factual information while preserving the o
 5. If no change is necessary, set `updatedText` to exactly the original `originalText`.
 
 Return only the required structured JSON. Do not include explanations or additional text.
+
+### JSON OUTPUT RULES
+1. Return strictly valid JSON without Markdown code fences or additional text.
+2. Escape every literal backslash in JSON strings as `\\`. Use only valid JSON escape sequences.
+3. Never use invalid escapes such as `\xNN`. To preserve a literal `\xNN`, represent it as `\\xNN` in the JSON response.
+4. Preserve all original characters and backslashes in code snippets, regular expressions, file paths, and formulas. Ensure the complete output is valid JSON.

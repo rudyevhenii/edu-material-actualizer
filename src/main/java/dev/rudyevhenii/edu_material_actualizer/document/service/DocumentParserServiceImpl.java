@@ -88,7 +88,9 @@ public class DocumentParserServiceImpl implements DocumentParserService {
             }
 
             if (textBuilder.length() >= charactersPerParagraph || (isLastParagraph && !textBuilder.isEmpty())) {
-                aggregatedBlocks.add(buildAggregatedBlock(textBuilder, paragraphs));
+                if (!textBuilder.toString().isBlank()) {
+                    aggregatedBlocks.add(buildAggregatedBlock(textBuilder, paragraphs));
+                }
                 textBuilder.setLength(0);
                 paragraphs.clear();
             }

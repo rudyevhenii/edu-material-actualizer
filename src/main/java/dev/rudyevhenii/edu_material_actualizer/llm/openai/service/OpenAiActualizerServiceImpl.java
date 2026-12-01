@@ -1,5 +1,6 @@
 package dev.rudyevhenii.edu_material_actualizer.llm.openai.service;
 
+import dev.rudyevhenii.edu_material_actualizer.core.util.JsonNormalizationUtils;
 import dev.rudyevhenii.edu_material_actualizer.document.domain.AggregatedBlock;
 import dev.rudyevhenii.edu_material_actualizer.document.domain.Document;
 import dev.rudyevhenii.edu_material_actualizer.document.domain.ParagraphChunk;
@@ -53,7 +54,10 @@ public class OpenAiActualizerServiceImpl implements OpenAiActualizerService {
         return CompletableFuture.supplyAsync(
                 () -> {
                     ChatResponse response = executionService.executeCall(converter, paragraph, aggregatedBlock);
-                    return converter.convert(response.getResult().getOutput().getText());
+                    String rawOutput = response.getResult().getOutput().getText();
+                    String normalizedOutput = JsonNormalizationUtils.escapeInvalidJsonEscapes(rawOutput);
+
+                    return converter.convert(normalizedOutput);
                 },
                 llmExecutor
         );

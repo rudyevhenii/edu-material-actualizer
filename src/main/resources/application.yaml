@@ -16,7 +16,7 @@ spring:
             wigolo:
               url: http://localhost:3333
               endpoint: /mcp
-        request-timeout: 180s
+        request-timeout: 300s
   data:
     redis:
       host: ${REDIS_HOST:localhost}

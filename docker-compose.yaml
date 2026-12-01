@@ -21,7 +21,7 @@ services:
       - minio_data:/data
 
   wigolo:
-    image: ghcr.io/knockoutez/wigolo:latest
+    image: ghcr.io/knockoutez/wigolo:0.3.5
     container_name: ema-wigolo
     ports:
       - "3333:3333"

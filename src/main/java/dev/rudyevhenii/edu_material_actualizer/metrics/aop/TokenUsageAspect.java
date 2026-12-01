@@ -15,12 +15,14 @@ public class TokenUsageAspect {
 
     private final Counter inputTokensCounter;
     private final Counter outputTokensCounter;
+    private final Counter cacheReadInputTokensCounter;
+    private final Counter processedBlocksCounter;
 
     public TokenUsageAspect(MeterRegistry registry) {
-        this.inputTokensCounter = Counter.builder("llm.input.tokens")
-                .register(registry);
-        this.outputTokensCounter = Counter.builder("llm.output.tokens")
-                .register(registry);
+        this.inputTokensCounter = Counter.builder("llm.input.tokens").register(registry);
+        this.outputTokensCounter = Counter.builder("llm.output.tokens").register(registry);
+        this.cacheReadInputTokensCounter = Counter.builder("llm.cache.read.input.tokens").register(registry);
+        this.processedBlocksCounter = Counter.builder("llm.blocks.processed").register(registry);
     }
 
     @AfterReturning(
@@ -29,11 +31,27 @@ public class TokenUsageAspect {
     )
     public void trackTokenUsage(Object result) {
         ChatResponse chatResponse = (ChatResponse) result;
+
+        if (ObjectUtils.isEmpty(chatResponse)) return;
+        processedBlocksCounter.increment();
+
+        if (ObjectUtils.isEmpty(chatResponse.getMetadata())) return;
         Usage usage = chatResponse.getMetadata().getUsage();
 
-        if (!ObjectUtils.isEmpty(usage)) {
-            inputTokensCounter.increment(usage.getPromptTokens());
-            outputTokensCounter.increment(usage.getCompletionTokens());
+        if (ObjectUtils.isEmpty(usage)) return;
+
+        Integer inputTokens = usage.getPromptTokens();
+        Integer outputTokens = usage.getCompletionTokens();
+        Long cacheReadInputTokens = usage.getCacheReadInputTokens();
+
+        if (!ObjectUtils.isEmpty(inputTokens) && inputTokens > 0) {
+            inputTokensCounter.increment(inputTokens);
+        }
+        if (!ObjectUtils.isEmpty(outputTokens) && outputTokens > 0) {
+            outputTokensCounter.increment(outputTokens);
+        }
+        if (!ObjectUtils.isEmpty(cacheReadInputTokens) && cacheReadInputTokens > 0) {
+            cacheReadInputTokensCounter.increment(cacheReadInputTokens);
         }
     }
 }
