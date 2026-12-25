@@ -10,7 +10,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 42,
-  "version": 11,
+  "version": 13,
   "refresh": "15s",
   "editable": true,
   "graphTooltip": 1,
@@ -54,8 +54,8 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Estimated tokens saved",
-      "description": "Оцінка токенів, не переданих до LLM завдяки локальній фільтрації. Розрахунок виконується TokenSavingsAspect через TokenCounterService/JTokkit.",
+      "title": "Estimated prompt tokens saved by System One",
+      "description": "Оцінка кількості токенів промпта, не переданих до LLM завдяки локальній фільтрації. Розрахунок виконується TokenSavingsAspect через TokenCounterService/JTokkit.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-default"
@@ -83,7 +83,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
@@ -126,8 +125,8 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "LLM input tokens",
-      "description": "Сума вхідних токенів за Usage у відповідях OpenAI для вибраного періоду.",
+      "title": "LLM prompt tokens",
+      "description": "Загальна кількість токенів промпта за Usage у відповідях OpenAI за вибраний період. Показник включає токени, прочитані з кешу.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-default"
@@ -155,7 +154,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
@@ -198,8 +196,8 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "LLM output tokens",
-      "description": "Сума вихідних токенів за Usage у відповідях OpenAI для вибраного періоду.",
+      "title": "LLM completion tokens",
+      "description": "Кількість токенів, згенерованих моделлю у відповідях OpenAI за вибраний період.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-default"
@@ -227,7 +225,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
@@ -299,7 +296,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
@@ -312,7 +308,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -342,8 +339,8 @@
     {
       "id": 7,
       "type": "stat",
-      "title": "Cached input tokens",
-      "description": "Частина загальної кількості вхідних токенів, яку провайдер позначив як прочитану з кешу. Цей показник уже входить до LLM input tokens і не повинен додаватися до нього повторно.",
+      "title": "Prompt cache read tokens",
+      "description": "Кількість токенів промпта, прочитаних із кешу провайдера. Це підмножина LLM prompt tokens і вона вже входить до загального показника; повторно додавати її не потрібно.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-default"
@@ -371,7 +368,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
@@ -414,8 +410,8 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Token rate — estimated savings, input and cached input",
-      "description": "Порівняння швидкості накопичення оцінених заощаджених токенів, усіх вхідних токенів LLM та частини вхідних токенів, прочитаної з кешу. Кешовані токени є частиною загального показника LLM input tokens.",
+      "title": "Prompt token rate — savings and cache reads",
+      "description": "Порівняння швидкості накопичення оцінених заощаджених токенів промпта, загальної кількості токенів промпта LLM та частини, прочитаної з кешу. Cache-read показник є підмножиною загальної кількості prompt tokens.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-default"
@@ -438,7 +434,7 @@
           "instant": false,
           "range": true,
           "refId": "A",
-          "legendFormat": "Estimated tokens saved"
+          "legendFormat": "Estimated prompt tokens saved"
         },
         {
           "datasource": {
@@ -450,7 +446,7 @@
           "instant": false,
           "range": true,
           "refId": "B",
-          "legendFormat": "LLM input tokens"
+          "legendFormat": "LLM prompt tokens"
         },
         {
           "datasource": {
@@ -462,13 +458,12 @@
           "instant": false,
           "range": true,
           "refId": "C",
-          "legendFormat": "Cached input tokens"
+          "legendFormat": "Prompt cache read tokens"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": 3,
           "color": {
             "mode": "palette-classic"
           },
@@ -524,8 +519,8 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "LLM output token rate",
-      "description": "Швидкість генерації вихідних токенів за Usage у відповідях OpenAI.",
+      "title": "LLM completion token rate",
+      "description": "Швидкість генерації completion-токенів за Usage у відповідях OpenAI.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-default"
@@ -548,13 +543,12 @@
           "instant": false,
           "range": true,
           "refId": "A",
-          "legendFormat": "LLM output tokens"
+          "legendFormat": "LLM completion tokens"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": 3,
           "color": {
             "mode": "palette-classic"
           },

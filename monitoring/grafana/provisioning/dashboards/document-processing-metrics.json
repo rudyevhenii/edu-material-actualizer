@@ -1,7 +1,7 @@
 {
   "id": null,
   "uid": "adcgrfw",
-  "title": "RQ4 — Document processing and System One performance",
+  "title": "RQ4 — Document processing performance",
   "tags": [
     "rq4",
     "performance",
@@ -10,7 +10,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 42,
-  "version": 11,
+  "version": 12,
   "refresh": "15s",
   "editable": true,
   "graphTooltip": 1,
@@ -52,10 +52,9 @@
   "liveNow": false,
   "panels": [
     {
-      "id": 1,
+      "id": 11,
+      "title": "Documents completed",
       "type": "stat",
-      "title": "System One blocks processed (selected range)",
-      "description": "Кількість оброблених об’єднаних текстових блоків System One за вибраний часовий інтервал. Це кількість блоків, а не документів.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-default"
@@ -63,8 +62,139 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 6,
-        "h": 4
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "round(increase(document_processing_completed_total[$__range]))",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.0",
+      "description": "Number of documents successfully processed during the selected time range."
+    },
+    {
+      "id": 12,
+      "title": "Documents failed",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-default"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "round(increase(document_processing_failed_total[$__range]))",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.0",
+      "description": "Number of documents whose processing failed during the selected time range. This represents application-level processing failures, not HTTP 5xx responses."
+    },
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "System One blocks processed",
+      "description": "Number of aggregated text blocks processed by the System One model during the selected time range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-default"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 5
       },
       "pluginVersion": "12.3.0",
       "targets": [
@@ -74,7 +204,7 @@
             "uid": "prometheus-default"
           },
           "editorMode": "code",
-          "expr": "increase(system_one_block_duration_seconds_count[$__range])",
+          "expr": "round(increase(system_one_block_duration_seconds_count[$__range]))",
           "instant": true,
           "range": false,
           "refId": "A"
@@ -83,7 +213,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": 2,
+          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
@@ -111,289 +241,12 @@
         "orientation": "auto",
         "textMode": "auto",
         "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
+        "graphMode": "none",
+        "justifyMode": "center",
         "wideLayout": true,
         "showPercentChange": false,
         "percentChangeColorMode": "standard"
       }
-    },
-    {
-      "id": 11,
-      "title": "Documents completed (selected range)",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus-default"
-      },
-      "gridPos": {
-        "x": 6,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "increase(document_processing_completed_total[$__range])",
-          "range": true,
-          "editorMode": "code"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "12.3.0",
-      "description": "Кількість документів, успішно оброблених за вибраний часовий інтервал."
-    },
-    {
-      "id": 12,
-      "title": "Documents failed (selected range)",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus-default"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "increase(document_processing_failed_total[$__range])",
-          "range": true,
-          "editorMode": "code"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "12.3.0",
-      "description": "Кількість документів, обробка яких завершилася помилкою за вибраний часовий інтервал. Це прикладний результат обробки, а не кількість HTTP 5xx."
-    },
-    {
-      "id": 15,
-      "title": "Currently processing documents",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus-default"
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "document_processing_active",
-          "range": true,
-          "editorMode": "code"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "pluginVersion": "12.3.0",
-      "description": "Кількість документів, які на поточний момент обробляються в DocumentProcessingListener."
-    },
-    {
-      "id": 13,
-      "title": "Document processing throughput",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus-default"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 12,
-        "h": 8
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum(rate(document_processing_completed_total[$__rate_interval]))",
-          "range": true,
-          "editorMode": "code",
-          "legendFormat": "Completed docs/s"
-        },
-        {
-          "refId": "B",
-          "expr": "sum(rate(document_processing_failed_total[$__rate_interval]))",
-          "range": true,
-          "editorMode": "code",
-          "legendFormat": "Failed docs/s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "drawStyle": "line",
-            "fillOpacity": 15,
-            "gradientMode": "opacity",
-            "lineInterpolation": "linear",
-            "lineWidth": 2,
-            "pointSize": 4,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "showValues": false,
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "unit": "ops"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "12.3.0",
-      "description": "Швидкість успішного та невдалого завершення документів. Відображає пропускну здатність повного конвеєра, а не кількість HTTP upload-запитів."
     },
     {
       "id": 14,
@@ -404,9 +257,9 @@
         "uid": "prometheus-default"
       },
       "gridPos": {
-        "x": 12,
-        "y": 4,
-        "w": 12,
+        "x": 0,
+        "y": 5,
+        "w": 24,
         "h": 8
       },
       "targets": [
@@ -485,21 +338,21 @@
         }
       },
       "pluginVersion": "12.3.0",
-      "description": "Перцентилі тривалості повного циклу обробки документа: від початку handleDocument до збереження результату. Для коректного відображення значень понад межу гістограми потрібен відповідний діапазон bucket-ів."
+      "description": "Percentiles of the full document processing cycle duration, measured from the start of handleDocument to saving the result. Accurate display of values beyond the histogram boundary requires a corresponding bucket range."
     },
     {
       "id": 5,
       "type": "timeseries",
       "title": "System One block latency — p50 / p95 / p99",
-      "description": "Перцентилі часу класифікації одного об’єднаного текстового блока на першому етапі. Це не час повної обробки документа.",
+      "description": "Percentiles of the classification time for a single aggregated text block in the first stage. This is not the full document processing time.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-default"
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
-        "w": 24,
+        "y": 21,
+        "w": 12,
         "h": 8
       },
       "pluginVersion": "12.3.0",
@@ -607,7 +460,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 13,
         "w": 12,
         "h": 8
       },
@@ -678,7 +531,7 @@
         "overrides": []
       },
       "pluginVersion": "12.3.0",
-      "description": "Порівняння фактичної кількості активних потоків із налаштованим максимумом для systemOneExecutor та llmExecutor.",
+      "description": "Comparison of the actual number of active threads with the configured maximum for systemOneExecutor and llmExecutor.",
       "options": {
         "legend": {
           "calcs": [
@@ -706,7 +559,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 20,
+        "y": 13,
         "w": 12,
         "h": 8
       },
@@ -763,7 +616,7 @@
         "overrides": []
       },
       "pluginVersion": "12.3.0",
-      "description": "Кількість завдань, які очікують виконання в чергах systemOneExecutor та llmExecutor. Обидва fixed thread pools використовують необмежені LinkedBlockingQueue; стійке зростання черги є ознакою накопичення роботи.",
+      "description": "Number of tasks waiting in the systemOneExecutor and llmExecutor queues. Both fixed thread pools use unbounded LinkedBlockingQueue instances, so sustained queue growth may indicate a backlog of pending work.",
       "options": {
         "legend": {
           "calcs": [
@@ -782,115 +635,17 @@
       }
     },
     {
-      "id": 7,
-      "type": "timeseries",
-      "title": "CPU utilization",
-      "description": "Використання CPU процесом JVM та всією хост-системою. Показники допомагають оцінити ресурсне навантаження, але host CPU не можна автоматично приписувати лише застосунку.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus-default"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 28,
-        "w": 12,
-        "h": 8
-      },
-      "pluginVersion": "12.3.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus-default"
-          },
-          "editorMode": "code",
-          "expr": "process_cpu_usage * 100",
-          "instant": false,
-          "range": true,
-          "refId": "A",
-          "legendFormat": "JVM process"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus-default"
-          },
-          "editorMode": "code",
-          "expr": "system_cpu_usage * 100",
-          "instant": false,
-          "range": true,
-          "refId": "B",
-          "legendFormat": "Host system"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "decimals": 3,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 2,
-            "fillOpacity": 12,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "viz": false,
-              "legend": false
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
-        }
-      }
-    },
-    {
       "id": 8,
       "type": "timeseries",
       "title": "JVM heap memory",
-      "description": "Використання та максимальний обсяг heap-пам’яті JVM.",
+      "description": "JVM heap memory usage and maximum heap capacity.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus-default"
       },
       "gridPos": {
         "x": 12,
-        "y": 28,
+        "y": 21,
         "w": 12,
         "h": 8
       },
@@ -972,135 +727,14 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
+          "sort": "none"
         }
       }
-    },
-    {
-      "id": 9,
-      "type": "timeseries",
-      "title": "JVM live threads",
-      "description": "Кількість потоків JVM, зокрема daemon threads. Ця метрика не обов’язково відображає повну кількість virtual threads.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus-default"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 36,
-        "w": 24,
-        "h": 8
-      },
-      "pluginVersion": "12.3.0",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus-default"
-          },
-          "editorMode": "code",
-          "expr": "jvm_threads_live_threads",
-          "instant": false,
-          "range": true,
-          "refId": "A",
-          "legendFormat": "Live threads"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus-default"
-          },
-          "editorMode": "code",
-          "expr": "jvm_threads_daemon_threads",
-          "instant": false,
-          "range": true,
-          "refId": "B",
-          "legendFormat": "Daemon threads"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 3,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 2,
-            "fillOpacity": 12,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "hideFrom": {
-              "tooltip": false,
-              "viz": false,
-              "legend": false
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
-        }
-      }
-    },
-    {
-      "id": 10,
-      "type": "text",
-      "title": "Пояснення метрик і меж вимірювання RQ4",
-      "gridPos": {
-        "x": 0,
-        "y": 44,
-        "w": 24,
-        "h": 8
-      },
-      "pluginVersion": "12.3.0",
-      "options": {
-        "mode": "markdown",
-        "content": "**Основні метрики обробки документів**\n\n- `document_processing_completed_total` — кількість успішно завершених документів.\n- `document_processing_failed_total` — кількість документів, обробка яких завершилася помилкою.\n- `document_processing_active` — кількість документів, що наразі обробляються.\n- `document_processing_duration_seconds_*` — гістограма тривалості повного циклу обробки з міткою результату.\n- `system_one_block_duration_seconds_*` — тривалість класифікації одного об’єднаного блока на першому етапі.\n\n**Межі вимірювання**\n\nТаймер `document_processing_duration_seconds` запускається на вході в `DocumentProcessingListener.handleDocument()` і зупиняється після збереження результату. Він не охоплює час HTTP-завантаження до публікації події та очікування асинхронного listener до фактичного початку методу.\n\nГрупа `Full document processing` у Gatling вимірює шлях від HTTP-завантаження до першого виявлення термінального статусу через polling. За інтервалу polling 5 секунд до виміряного часу може додаватися до приблизно 5 секунд затримки виявлення.\n\n`Document processing throughput` відображає швидкість завершення документів, а не кількість HTTP-запитів. Gatling надає окрему статистику HTTP-взаємодій.\n\nПанелі виконавців показують активні потоки, налаштований максимум і кількість завдань у чергах `systemOneExecutor` та `llmExecutor`. Обидва fixed thread pools використовують необмежені `LinkedBlockingQueue`, тому стійке зростання черги може свідчити про накопичення невиконаних завдань.",
-        "code": {
-          "language": "plaintext",
-          "showLineNumbers": false,
-          "showMiniMap": false
-        }
-      },
-      "description": "Пояснення призначення основних метрик, меж вимірювання повного циклу документа та відмінності між документною пропускною здатністю й HTTP-навантаженням."
     }
   ],
   "templating": {
     "list": []
   },
   "preload": false,
-  "description": "Моніторинг повного циклу обробки DOCX, пропускної здатності, затримок System One, черг виконавців і використання ресурсів під час паралельної обробки документів."
+  "description": "Monitoring of the full DOCX processing cycle, System One latency, executor queues, and resource utilization during parallel document processing."
 }

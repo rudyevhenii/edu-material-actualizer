@@ -13,13 +13,13 @@ import org.springframework.util.ObjectUtils;
 @Component
 public class TokenUsageAspect {
 
-    private final Counter inputTokensCounter;
+    private final Counter promptTokensCounter;
     private final Counter outputTokensCounter;
     private final Counter cacheReadInputTokensCounter;
     private final Counter processedBlocksCounter;
 
     public TokenUsageAspect(MeterRegistry registry) {
-        this.inputTokensCounter = Counter.builder("llm.input.tokens").register(registry);
+        this.promptTokensCounter = Counter.builder("llm.input.tokens").register(registry);
         this.outputTokensCounter = Counter.builder("llm.output.tokens").register(registry);
         this.cacheReadInputTokensCounter = Counter.builder("llm.cache.read.input.tokens").register(registry);
         this.processedBlocksCounter = Counter.builder("llm.blocks.processed").register(registry);
@@ -40,12 +40,12 @@ public class TokenUsageAspect {
 
         if (ObjectUtils.isEmpty(usage)) return;
 
-        Integer inputTokens = usage.getPromptTokens();
+        Integer promptTokens = usage.getPromptTokens();
         Integer outputTokens = usage.getCompletionTokens();
         Long cacheReadInputTokens = usage.getCacheReadInputTokens();
 
-        if (!ObjectUtils.isEmpty(inputTokens) && inputTokens > 0) {
-            inputTokensCounter.increment(inputTokens);
+        if (!ObjectUtils.isEmpty(promptTokens) && promptTokens > 0) {
+            promptTokensCounter.increment(promptTokens);
         }
         if (!ObjectUtils.isEmpty(outputTokens) && outputTokens > 0) {
             outputTokensCounter.increment(outputTokens);

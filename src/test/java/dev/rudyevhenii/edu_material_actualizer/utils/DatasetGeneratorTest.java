@@ -4,7 +4,6 @@ import dev.rudyevhenii.edu_material_actualizer.core.util.GeneratorUtils;
 import dev.rudyevhenii.edu_material_actualizer.document.domain.AggregatedBlock;
 import dev.rudyevhenii.edu_material_actualizer.document.domain.Document;
 import dev.rudyevhenii.edu_material_actualizer.document.service.DocumentParserService;
-import dev.rudyevhenii.edu_material_actualizer.document.service.DocumentParserServiceImpl;
 import lombok.SneakyThrows;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
@@ -85,7 +84,7 @@ public class DatasetGeneratorTest {
 
         @Bean
         public DocumentParserService documentParserService(GeneratorUtils generatorUtils) {
-            return new DocumentParserServiceImpl(generatorUtils, 500);
+            return new DocumentParserService(generatorUtils, 500);
         }
     }
 
